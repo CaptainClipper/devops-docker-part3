@@ -1,0 +1,23 @@
+FROM ubuntu:24.04
+
+EXPOSE 8080
+
+WORKDIR /usr/src/app
+
+RUN apt-get update && apt-get install -y curl && \
+    curl -LO https://go.dev/dl/go1.22.5.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.22.5.linux-amd64.tar.gz && \
+    rm go1.22.5.linux-amd64.tar.gz
+
+ENV PATH=$PATH:/usr/local/go/bin
+ENV REQUEST_ORIGIN=http://localhost:5000
+
+COPY code/example-backend .
+
+RUN go build && \
+    useradd -m appuser && \
+    chown -R appuser .
+
+USER appuser
+
+CMD ["./server"]
