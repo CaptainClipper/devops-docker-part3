@@ -1,0 +1,25 @@
+FROM ubuntu:24.04
+
+EXPOSE 8080
+
+WORKDIR /usr/src/app
+
+ENV REQUEST_ORIGIN=http://localhost:5000
+
+COPY code/example-backend .
+
+RUN apt-get update && apt-get install -y curl && \
+    curl -LO https://go.dev/dl/go1.24.2.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.24.2.linux-amd64.tar.gz && \
+    rm go1.24.2.linux-amd64.tar.gz && \
+    /usr/local/go/bin/go build && \
+    /usr/local/go/bin/go clean -cache -modcache && \
+    rm -rf /usr/local/go /root/go && \
+    apt-get purge -y --auto-remove curl && \
+    rm -rf /var/lib/apt/lists/* && \
+    useradd -m appuser && \
+    chown -R appuser .
+
+USER appuser
+
+CMD ["./server"]

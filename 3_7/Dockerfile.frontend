@@ -1,0 +1,19 @@
+FROM node:16-alpine
+
+EXPOSE 5000
+
+WORKDIR /usr/src/app
+
+COPY code/example-frontend .
+
+RUN npm install -g serve && \
+    npm install && \
+    REACT_APP_BACKEND_URL=http://localhost:8080 npm run build && \
+    rm -rf src public node_modules package.json package-lock.json && \
+    rm -rf /root/.npm && \
+    adduser -D appuser && \
+    chown -R appuser .
+
+USER appuser
+
+CMD ["serve", "-s", "-l", "5000", "build"]
